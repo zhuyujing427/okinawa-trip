@@ -147,8 +147,17 @@ days.push(
 const photos = [
   ["瀨長島","瀬長島"],["玉泉洞","玉泉洞"],["知念岬","知念岬公園"],["瀨底","瀬底島"],["美麗海","沖縄美ら海水族館"],
   ["福木","備瀬のフクギ並木"],["心形岩","古宇利島"],["Orion",""],["萬座毛","万座毛"],["植物樂園","東南植物楽園"],
-  ["首里城","首里城"],["達摩寺","達磨寺 (那覇市)"],["波上宮","波上宮"],["牧志市場","第一牧志公設市場"],["通堂",""],["名嘉真",""],["蝦蝦飯",""],["Ufuya",""],["美國村","美浜アメリカンビレッジ"],["oHacorté",""]
+  ["首里城","首里城"],["達摩寺","達磨寺 (那覇市)"],["波上宮","波上宮"],["牧志市場","第一牧志公設市場"],["通堂",""],["名嘉真",""],["蝦蝦飯",""],["Ufuya",""],["美國村","美浜アメリカンビレッジ"],["oHacorté",""],
+  ["國際通",""],["COSTCO",""],["小夏",""],["MaxValu",""],["唐吉訶德",""],["來客夢",""],["XEBIO",""],["ASHIBINAA",""],["逸之彩",""],["AEON",""]
 ];
+// 在 GitHub Pages 上會讀取檔案清單：圖片檔名裡有關鍵字就算
+const clean = t => t.normalize("NFC").replace(/\s/g,"").toLowerCase();
+const fileList = location.hostname.endsWith(".github.io")
+  ? fetch(`https://api.github.com/repos/${location.hostname.split(".")[0]}/${location.pathname.split("/")[1]}/contents/`)
+      .then(r => r.ok ? r.json() : null)
+      .then(j => j && j.map(f => f.name).filter(n => /\.(jpe?g|png|webp)$/i.test(n)))
+      .catch(() => null)
+  : Promise.resolve(null);
 function addPhoto(art, name){
   const hit = photos.find(p => name.includes(p[0]));
   if(!hit) return;
@@ -157,8 +166,12 @@ function addPhoto(art, name){
   img.onload = () => art.append(img);
   const exts = [".jpg",".JPG",".jpeg",".JPEG",".png",".PNG",".jpg.JPG",".jpg.jpg",".jpg.jpeg"];
   let n = 0;
+  let listed = false;
   img.onerror = () => {
-    if(++n < exts.length){ img.src = encodeURIComponent(key) + exts[n]; return; }
+    if(!listed && ++n < exts.length){ img.src = encodeURIComponent(key) + exts[n]; return; }
+    useWiki();
+  };
+  function useWiki(){
     if(!title) return;
     fetch("https://ja.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail|name&pilicense=free&pithumbsize=600&titles=" + encodeURIComponent(title))
       .then(r => r.json())
@@ -175,8 +188,14 @@ function addPhoto(art, name){
         w.src = p.thumbnail.source;
       })
       .catch(() => {});
-  };
-  img.src = encodeURIComponent(key) + exts[0];
+  }
+  fileList.then(files => {
+    if(!files){ img.src = encodeURIComponent(key) + exts[0]; return; }
+    const file = files.find(f => clean(f).includes(clean(key)));
+    if(!file) return useWiki();
+    listed = true;
+    img.src = encodeURIComponent(file);
+  });
 }
 const icon = {s:"🌊", f:"🍽️", b:"🛍️", h:"🏡"};
 const $ = id => document.getElementById(id);
