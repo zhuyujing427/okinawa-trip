@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>沖繩自駕之旅</title>
+<style>
+  :root{--bg:#f2f7fb;--card:#fff;--text:#17262f;--sub:#647780;--blue:#0f6fae;--soft:#e8f3f9;--warn:#fff6dc;--line:#dce8f0}
+  @media (prefers-color-scheme:dark){:root{--bg:#0e161c;--card:#17232b;--text:#e8f0f4;--sub:#9bafba;--blue:#52b6ea;--soft:#1d303c;--warn:#3a3118;--line:#2a3b46}}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+  .wrap{max-width:640px;margin:0 auto}
+  header{background:linear-gradient(180deg,#0b5c93,#2b9fc9 65%,#7fd3d8);color:#fff;text-align:center;padding:40px 16px 56px;position:relative}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:var(--bg);clip-path:polygon(0 60%,12% 20%,25% 55%,38% 90%,50% 55%,63% 15%,75% 50%,88% 90%,100% 45%,100% 100%,0 100%)}
+  h1{margin:0;font-size:1.8rem}
+  .count{background:rgba(255,255,255,.92);color:#0b5c93;border-radius:18px;padding:12px;margin:18px 0 12px;font-weight:700}
+  .count b{display:block;font-size:1.35rem;color:#0c7c70;font-variant-numeric:tabular-nums}
+  .chips span{display:inline-block;background:rgba(255,255,255,.22);border-radius:99px;padding:4px 12px;margin:3px;font-size:.85rem}
+  nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+  nav a{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:6px 14px;text-decoration:none;font-size:.9rem}
+  nav a.on{background:var(--blue);border-color:var(--blue);color:var(--card)}
+  section{padding:8px 16px 16px;scroll-margin-top:56px}
+  h2{color:var(--blue);font-size:1.3rem}
+  .card,details{background:var(--card);border-radius:16px;box-shadow:0 3px 12px rgba(20,70,100,.08);padding:14px;margin-bottom:12px}
+  .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .rail .card{flex:0 0 70%;scroll-snap-align:start;padding:0;overflow:hidden;display:flex;flex-direction:column}
+  .art{height:100px;display:grid;place-items:center;font-size:2.8rem;background:linear-gradient(135deg,var(--soft),#8ccfe0)}
+  .art{position:relative}
+  .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .art a{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:.65rem;border-radius:6px;padding:1px 6px;text-decoration:none}
+  .rail .art{height:140px}
+  .body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1;align-items:flex-start}
+  h3{margin:0;font-size:1rem}
+  small,.sub{color:var(--sub)}
+  .btn{font:inherit;font-size:.82rem;border:0;border-radius:99px;padding:5px 12px;background:var(--blue);color:var(--card);text-decoration:none;cursor:pointer}
+  .btn.alt{background:var(--soft);color:var(--blue)}
+  .row{display:flex;flex-wrap:wrap;gap:6px}
+  .body .row{margin-top:auto}
+  .weather{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:4px}
+  .weather i{font-style:normal;font-size:1.6rem;display:block}
+  summary{font-weight:700;cursor:pointer}
+  ol{list-style:none;margin:14px 0 0;padding:0}
+  ol li{position:relative;padding:0 0 18px 24px}
+  ol li::before{content:"";position:absolute;left:0;top:6px;width:8px;height:8px;border:2px solid var(--blue);border-radius:50%;background:var(--card);z-index:1}
+  ol li:not(:last-child)::after{content:"";position:absolute;left:5px;top:12px;bottom:-6px;width:2px;background:var(--blue)}
+  ol li p{margin:4px 0 8px;font-size:.88rem;background:var(--soft);border-radius:8px;padding:4px 10px}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace}
+  ul{padding-left:20px}
+  .warn{background:var(--warn);border-radius:10px;padding:8px 12px;font-size:.9rem}
+  footer{text-align:center;color:var(--sub);padding:20px;font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>✈️ Okinawa Trip</h1>
+  <div>2026.12.16 – 12.21</div>
+  <div class="count"><span id="cl">沖繩出發倒數</span><b id="cd">–</b></div>
+  <div class="chips"><span>👨‍👩‍👧‍👦 5 人同行</span><span>🏝️ 6 天行程</span><span>🚗 大車自駕</span></div>
+</header>
+<nav id="nav"></nav>
+
+<section id="flight" data-nav="✈️ 航班"><h2>✈️ 航班資訊</h2><div id="flights"></div></section>
+<section id="weather" data-nav="⛅ 天氣"><h2>⛅ 名護天氣</h2><div class="card"><div class="weather" id="wx"></div><small id="wxnote">讀取中…</small></div></section>
+<section id="plan" data-nav="📅 行程"><h2>📅 每日行程</h2><div id="days"></div></section>
+<section id="spots" data-nav="📍 景點"><h2>📍 必訪景點</h2><div class="rail" id="r-s"></div></section>
+<section id="food" data-nav="🍜 美食"><h2>🍜 美食甜點</h2><div class="rail" id="r-f"></div></section>
+<section id="shop" data-nav="🛍️ 購物"><h2>🛍️ 購物清單</h2><div class="rail" id="r-b"></div></section>
+<section id="stay" data-nav="🏨 住宿"><h2>🏨 住宿</h2><div class="rail" id="r-h"></div></section>
+<section id="tips" data-nav="🎒 提醒"><h2>🎒 旅遊小提醒</h2>
+  <details><summary>🚗 自駕</summary><ul>
+    <li>駕駛帶齊：台灣駕照正本、駕照日文譯本、護照</li>
+    <li>日本靠左行駛，右轉要特別注意對向車</li>
+    <li>喝酒就不開車（啤酒工廠那天先把車停回民宿）</li></ul></details>
+  <details><summary>🧾 免稅新制（2026/11/1 起）</summary><ul>
+    <li>店內先付含稅價，出境時經海關確認後才退款</li>
+    <li>同店同日未稅滿 5,000 日圓才適用</li>
+    <li>結帳要出示護照；離境前商品不要用掉或寄回</li>
+    <li>機場要預留辦理退稅的時間</li></ul></details>
+  <details><summary>💊 行李與證件</summary><ul>
+    <li>確認護照效期，出發前填好 Visit Japan Web</li>
+    <li>常備藥帶原包裝</li>
+    <li>12 月海邊風大，帶防風外套</li></ul></details>
+</section>
+<footer>Mapcode 出發前請再核對一次</footer>
+</div>
+<script>
+// ===== 航班（時間皆為當地時間）=====
+const flights = [
+  {label:"去程｜12/16（三）", no:"台灣虎航 IT230", route:"台北桃園 T1 → 沖繩那霸", time:"06:35 → 08:55", note:"建議 03:35 前抵達桃園機場。手提＋隨身合計 10kg，託運需另外加購。"},
+  {label:"回程｜12/21（一）", no:"樂桃航空 MM929", route:"沖繩那霸 → 台北桃園 T1", time:"16:50 → 17:35", note:"14:50 起報到，16:00 截止。手提 2 件合計 7kg。"}
+];
+// ===== 行程：[順序, 名稱, Mapcode, 備註, 地圖搜尋字, 類型] =====
+const days = [
+ {tab:"12/16 三", date:"12-16", title:"🚗 南部海景與好市多採買", stops:[
+  ["第一站","瀨長島 Umikaji Terrace","33 002 602*06","島上設有免費大型平面停車場，大車好停。","瀬長島ウミカジテラス","s"],
+  ["第二站","玉泉洞（沖繩世界文化王國）","232 494 387*14","園區正前方即為免費大型平面停車場。","おきなわワールド","s"],
+  ["第三站","知念岬公園","232 594 503*30","公園入口旁設有免費平面停車場。","知念岬公園","s"],
+  ["第四站","COSTCO 好市多 沖繩南城店","232 626 504*11","平面停車場車格極寬，買完可直接由南風原上高速。","コストコ 沖縄南城倉庫店","b"],
+  ["住宿","名護・小夏民宿（Villa Konatsu）","206 626 838*74","建議同時比對民宿提供的官方 Google Maps 座標。","Villa Konatsu 名護","h"],
+  ["補貨","MaxValu 名護店（24H超市）","206 626 544*17","離民宿開車 4 分鐘，擁有 300 個免費平面車位。","マックスバリュ 名護店","b"]
+ ]},
+ {tab:"12/17 四", date:"12-17", title:"🐬 雙大橋果凍海與啤酒工廠", stops:[
+  ["第一站","瀨底島（瀨底海灘）","206 822 614*66","跨越瀨底大橋後依指標前往海灘收費停車場。","瀬底ビーチ","s"],
+  ["第二站","美麗海水族館","553 075 797*77","導航至「北口立體停車場（P7）」離水族館入口最近。","沖縄美ら海水族館 P7駐車場","s"],
+  ["第三站","備瀨福木林道","553 105 683*85","就在水族館北側隔壁，可使用林道入口免費停車場。","備瀬のフクギ並木","s"],
+  ["第四站","古宇利島蝦蝦飯（Kouri Shrimp）","485 692 138*11","店家設有專用平面停車場，大車請慢速轉入。","KOURI SHRIMP 古宇利島","f"],
+  ["順遊","古宇利島心形岩（ティーヌ浜）","485 751 179*14","周邊有多處私人收費停車場（約 100～300 日圓）。","ティーヌ浜","s"],
+  ["第五站","Orion Happy Park 啤酒工廠","206 628 013*44","下午先回民宿停大車，5 人步行約 18 分鐘前往。","オリオンハッピーパーク","s"]
+ ]},
+ {tab:"12/18 五", date:"12-18", title:"🎄 瀑布古厝阿古豬與雙夜景", stops:[
+  ["第一站","驚安殿堂・唐吉訶德 名護店","206 687 281*82","設有大型免費平面停車場，大車裝貨超方便。","ドン・キホーテ 名護店","b"],
+  ["午餐","百年古家 大家（Ufuya）","206 745 056*66","山路最後一段略窄，餐廳門口設有專屬免費停車場。","百年古家 大家","f"],
+  ["第二站","萬座毛","206 312 038*55","設施建築正前方即為免費大型平面停車場。","万座毛","s"],
+  ["第三站","永旺夢樂城沖繩來客夢（Montbell）","33 530 406*45","擁有 4,000 個免費車位，建議停戶外平面區。","イオンモール沖縄ライカム","b"],
+  ["晚餐","北谷町美國村（A&W 漢堡）","33 526 450*63","導航至北谷町營免費停車場，車位多且好停。","美浜アメリカンビレッジ 町営駐車場","f"],
+  ["夜景","東南植物樂園燈光秀","","園區設有大型免費平面停車場，離開後 5 分鐘上高速。","東南植物楽園","s"]
+ ]},
+ {tab:"12/19 六", date:"12-19", title:"🛍️ 文青甜點、Outlet 與市區還車", stops:[
+  ["第一站","港川外人住宅（oHacorté）","33 341 033*11","巷弄窄，大車請停外圍國道 58 號旁收費停車場。","oHacorte 港川","f"],
+  ["順遊","Super Sports XEBIO 宜野灣店","33 402 478*85","採購 Snow Peak 裝備，設有免費大型平面停車場。","スーパースポーツゼビオ 宜野湾","b"],
+  ["午餐","ASHIBINAA Outlet","232 561 396*47","商場周邊設有多處免費大型平面停車場。","沖縄アウトレットモールあしびなー","b"],
+  ["卸貨","沖繩逸之彩飯店","33 158 518*14","16:00 準時停靠正門雨遮車道快速下行李。","ホテル 逸の彩 那覇","h"]
+ ]}
+];
+days[3].stops[3][3] += "晚上泡溫泉。";
+days[3].stops.push(["晚餐","名嘉真燒肉","","","名嘉真 焼肉 那覇","f"]);
+days.push(
+ {tab:"12/20 日", date:"12-20", title:"🏯 首里城、市場與國際通", stops:[
+  ["第一站","首里城","","單軌 #15 首里站。正殿已於 11/23 開放；進正殿內部要預約時段，成人 1,000 日圓。","首里城公園","s"],
+  ["第二站","達摩寺（西來院）","","首里一帶，和首里城排在一起。","達磨寺 西来院 首里","s"],
+  ["第三站","牧志市場海鮮","","單軌 #09 牧志站，或由 #07 縣廳前站進國際通。","第一牧志公設市場","f"],
+  ["第四站","波上宮","","可由 #07 縣廳前站或 #06 旭橋站前往，趕時間可搭計程車。","波上宮","s"],
+  ["第五站","國際通","","單軌 #07 縣廳前～#09 牧志之間。","那覇 国際通り","b"]
+ ]},
+ {tab:"12/21 一", date:"12-21", title:"✈️ 小祿拉麵、AEON 與回程", stops:[
+  ["午餐","通堂拉麵（小祿）","","單軌 #03 小祿站。","通堂 小禄本店","f"],
+  ["採買","AEON 超市","","單軌 #03 小祿站。","イオン那覇店","b"],
+  ["回程","那霸機場","","單軌 #01。樂桃 MM929 16:50 起飛，14:50 起報到、16:00 截止。","那覇空港 国際線",""]
+ ]}
+);
+// ===== 照片 =====
+// 自己的照片：和 index.html 放在一起，檔名用左邊的字，例如「瀨長島.jpg」
+// 右邊是沒有自己照片時，要找的日文維基百科條目（空白＝只用自己的照片）
+const photos = [
+  ["瀨長島","瀬長島"],["玉泉洞","玉泉洞"],["知念岬","知念岬公園"],["瀨底","瀬底島"],["美麗海","沖縄美ら海水族館"],
+  ["福木","備瀬のフクギ並木"],["心形岩","古宇利島"],["Orion",""],["萬座毛","万座毛"],["植物樂園","東南植物楽園"],
+  ["首里城","首里城"],["達摩寺","達磨寺 (那覇市)"],["波上宮","波上宮"],["牧志市場","第一牧志公設市場"],["通堂",""],["名嘉真",""],["蝦蝦飯",""],["Ufuya",""],["美國村","美浜アメリカンビレッジ"],["oHacorté",""]
+];
+function addPhoto(art, name){
+  const hit = photos.find(p => name.includes(p[0]));
+  if(!hit) return;
+  const [key, title] = hit;
+  const img = new Image(); img.alt = name;
+  img.onload = () => art.append(img);
+  img.onerror = () => {
+    if(!title) return;
+    fetch("https://ja.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail|name&pilicense=free&pithumbsize=600&titles=" + encodeURIComponent(title))
+      .then(r => r.json())
+      .then(j => {
+        const p = Object.values(j.query.pages)[0];
+        if(!p.thumbnail) return;
+        const w = new Image(); w.alt = name;
+        w.onload = () => {
+          const credit = el("a","維基百科｜授權資訊");
+          credit.href = "https://ja.wikipedia.org/wiki/File:" + encodeURIComponent(p.pageimage);
+          credit.target = "_blank"; credit.rel = "noopener";
+          art.append(w, credit);
+        };
+        w.src = p.thumbnail.source;
+      })
+      .catch(() => {});
+  };
+  img.src = encodeURIComponent(key) + ".jpg";
+}
+const icon = {s:"🌊", f:"🍽️", b:"🛍️", h:"🏡"};
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if(text) e.textContent = text; if(cls) e.className = cls; return e; };
+
+function buttons(code, query){
+  const row = el("div","","row");
+  const a = el("a","📍 地圖","btn");
+  a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+  a.target = "_blank"; a.rel = "noopener";
+  row.append(a);
+  if(code){
+    const b = el("button","複製 Mapcode","btn alt");
+    b.onclick = () => {
+      const done = t => { b.textContent = t; setTimeout(() => b.textContent = "複製 Mapcode", 1500); };
+      if(!navigator.clipboard) return done("請長按號碼複製");
+      navigator.clipboard.writeText(code).then(() => done("已複製 ✓"), () => done("請長按號碼複製"));
+    };
+    row.append(b);
+  }
+  return row;
+}
+
+flights.forEach(f => {
+  const c = el("div","","card");
+  c.append(el("small",f.label), el("h3",f.no), el("div",f.route,"sub"), el("h3",f.time), el("div",f.note,"warn"));
+  $("flights").append(c);
+});
+
+days.forEach((d, i) => {
+  const box = el("details"); box.id = "d" + d.date;
+  box.append(el("summary", `Day ${i+1}｜${d.tab}　${d.title}`));
+  const ol = el("ol");
+  d.stops.forEach(([order,name,code,note,query,type]) => {
+    const li = el("li");
+    li.append(el("small",order), el("h3",name));
+    if(note) li.append(el("p",note));
+    if(code || name.includes("植物樂園")) li.append(el("div","Mapcode：" + (code || "待補"),"code"));
+    li.append(buttons(code,query));
+    ol.append(li);
+
+    if(!type) return;
+    const card = el("div","","card"), body = el("div","","body");
+    body.append(el("small",`Day ${i+1}・${order}`), el("h3",name), buttons(code,query));
+    const art = el("div",icon[type],"art");
+    addPhoto(art, name);
+    card.append(art, body);
+    $("r-"+type).append(card);
+  });
+  box.append(ol);
+  $("days").append(box);
+});
+
+// 導覽列
+document.querySelectorAll("section").forEach(s => {
+  const a = el("a", s.dataset.nav); a.href = "#" + s.id; $("nav").append(a);
+});
+const links = [...$("nav").children];
+function spy(){
+  let cur = 0;
+  document.querySelectorAll("section").forEach((s,i) => { if(s.getBoundingClientRect().top < 120) cur = i; });
+  links.forEach((a,i) => a.classList.toggle("on", i === cur));
+  const n = $("nav"), a = links[cur];
+  n.scrollLeft = a.offsetLeft - n.clientWidth/2 + a.clientWidth/2;
+}
+addEventListener("scroll", spy, {passive:true}); spy();
+
+// 倒數（日本時間）
+const start = new Date("2026-12-16T00:00:00+09:00"), end = new Date("2026-12-22T00:00:00+09:00");
+function tick(){
+  const now = new Date(), ms = start - now;
+  if(ms <= 0){
+    $("cl").textContent = now < end ? "旅行中" : "旅程回憶";
+    $("cd").textContent = now < end ? "玩得開心 🌺" : "下次再來 🌺";
+    return;
+  }
+  const s = Math.floor(ms/1000);
+  $("cd").textContent = `${Math.floor(s/86400)}天 ${Math.floor(s/3600)%24}時 ${Math.floor(s/60)%60}分 ${s%60}秒`;
+}
+tick(); setInterval(tick, 1000);
+
+// 旅行當天自動展開
+const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo"}).format(new Date()).slice(5);
+const box = $("d"+today); if(box) box.open = true;
+
+// 天氣：Open-Meteo（免金鑰）
+const wicon = c => c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"🌨️":c<=82?"🌦️":"⛈️";
+fetch("https://api.open-meteo.com/v1/forecast?latitude=26.59&longitude=127.98&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&start_date=2026-12-16&end_date=2026-12-21")
+  .then(r => { if(!r.ok) throw 0; return r.json(); })
+  .then(({daily:d}) => {
+    d.time.forEach((t,i) => {
+      if(d.temperature_2m_max[i] == null) throw 0;
+      const c = el("div");
+      c.append(el("small",t.slice(5).replace("-","/")), el("i",wicon(d.weather_code[i])),
+        el("div",`${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°`),
+        el("small",`💧${d.precipitation_probability_max[i] ?? "–"}%`));
+      $("wx").append(c);
+    });
+    $("wxnote").textContent = "Open-Meteo 預報，每次開啟自動更新";
+  })
+  .catch(() => { $("wx").replaceChildren(); $("wxnote").textContent = "目前讀不到旅行日期的預報，請稍後再開"; });
+</script>
+</body>
+</html>
