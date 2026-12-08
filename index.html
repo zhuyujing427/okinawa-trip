@@ -142,7 +142,7 @@ days.push(
  ]}
 );
 // ===== 照片 =====
-// 自己的照片：和 index.html 放在一起，檔名用左邊的字，例如「瀨長島.jpg」
+// 自己的照片：和 index.html 放在一起，檔名用左邊的字，例如「瀨長島.jpg」（jpg、jpeg、png 大小寫都可以）
 // 右邊是沒有自己照片時，要找的日文維基百科條目（空白＝只用自己的照片）
 const photos = [
   ["瀨長島","瀬長島"],["玉泉洞","玉泉洞"],["知念岬","知念岬公園"],["瀨底","瀬底島"],["美麗海","沖縄美ら海水族館"],
@@ -155,7 +155,10 @@ function addPhoto(art, name){
   const [key, title] = hit;
   const img = new Image(); img.alt = name;
   img.onload = () => art.append(img);
+  const exts = [".jpg",".JPG",".jpeg",".JPEG",".png",".PNG",".jpg.JPG",".jpg.jpg",".jpg.jpeg"];
+  let n = 0;
   img.onerror = () => {
+    if(++n < exts.length){ img.src = encodeURIComponent(key) + exts[n]; return; }
     if(!title) return;
     fetch("https://ja.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail|name&pilicense=free&pithumbsize=600&titles=" + encodeURIComponent(title))
       .then(r => r.json())
@@ -173,7 +176,7 @@ function addPhoto(art, name){
       })
       .catch(() => {});
   };
-  img.src = encodeURIComponent(key) + ".jpg";
+  img.src = encodeURIComponent(key) + exts[0];
 }
 const icon = {s:"🌊", f:"🍽️", b:"🛍️", h:"🏡"};
 const $ = id => document.getElementById(id);
