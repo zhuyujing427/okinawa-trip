@@ -84,7 +84,7 @@
     <li>常備藥帶原包裝</li>
     <li>12 月海邊風大，帶防風外套</li></ul></details>
 </section>
-<footer>Mapcode 出發前請再核對一次<br><span id="ps"></span></footer>
+<footer>Mapcode 出發前請再核對一次<br><span id="ps"></span><br><span id="ps2"></span></footer>
 </div>
 <script>
 // ===== 航班（時間皆為當地時間）=====
@@ -565,18 +565,21 @@ const fileList = location.hostname.endsWith(".github.io")
       })
       .catch(e => { setPs("照片清單讀取失敗（" + e.message + "），改用檔名直接猜"); return null; })
   : Promise.resolve(null);
+const stat = {ok:0, bad:[]};
+const upd = () => { const e = document.getElementById("ps2"); if(e) e.textContent = "自己的照片：成功顯示 " + stat.ok + " 張" + (stat.bad.length ? "；載入失敗：" + stat.bad.join("、") : ""); };
 function addPhoto(art, name){
   const hits = photos.filter(p => name.includes(p[0]));
   if(!hits.length) return;
   const key = hits[0][0];
   const title = (hits.find(h => h[1]) || [])[1] || "";
   const img = new Image(); img.alt = name;
-  img.onload = () => art.append(img);
+  img.onload = () => { art.append(img); stat.ok++; upd(); };
   const exts = [".jpg",".JPG",".jpeg",".JPEG",".png",".PNG",".jpg.JPG",".jpg.jpg",".jpg.jpeg"];
   let n = 0;
   let listed = false;
   img.onerror = () => {
     if(!listed && ++n < exts.length){ img.src = encodeURIComponent(key) + exts[n]; return; }
+    if(listed){ stat.bad.push(decodeURIComponent(img.src.split("/").pop())); upd(); }
     useWiki();
   };
   function useWiki(){
