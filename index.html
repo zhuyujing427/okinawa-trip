@@ -84,7 +84,7 @@
     <li>常備藥帶原包裝</li>
     <li>12 月海邊風大，帶防風外套</li></ul></details>
 </section>
-<footer>Mapcode 出發前請再核對一次</footer>
+<footer>Mapcode 出發前請再核對一次<br><span id="ps"></span></footer>
 </div>
 <script>
 // ===== 航班（時間皆為當地時間）=====
@@ -554,11 +554,16 @@ const photos = [
 ];
 // 在 GitHub Pages 上會讀取檔案清單：圖片檔名裡有關鍵字就算
 const clean = t => t.normalize("NFC").replace(/\s/g,"").toLowerCase();
+const setPs = t => { const e = document.getElementById("ps"); if(e) e.textContent = t; };
 const fileList = location.hostname.endsWith(".github.io")
   ? fetch(`https://api.github.com/repos/${location.hostname.split(".")[0]}/${location.pathname.split("/")[1]}/contents/`)
-      .then(r => r.ok ? r.json() : null)
-      .then(j => j && j.map(f => f.name).filter(n => /\.(jpe?g|png|webp)$/i.test(n)))
-      .catch(() => null)
+      .then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(j => {
+        const n = j.map(f => f.name).filter(x => /\.(jpe?g|png|webp)$/i.test(x));
+        setPs("照片清單：讀到 " + n.length + " 張");
+        return n;
+      })
+      .catch(e => { setPs("照片清單讀取失敗（" + e.message + "），改用檔名直接猜"); return null; })
   : Promise.resolve(null);
 function addPhoto(art, name){
   const hits = photos.filter(p => name.includes(p[0]));
