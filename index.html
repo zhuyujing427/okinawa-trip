@@ -548,7 +548,7 @@ const days = [
 // 右邊是沒有自己照片時，要找的日文維基百科條目（空白＝只用自己的照片）
 const photos = [
   ["瀨長島","瀬長島"],["玉泉洞","玉泉洞"],["知念岬","知念岬公園"],["瀨底","瀬底島"],["美麗海","沖縄美ら海水族館"],
-  ["福木","備瀬のフクギ並木"],["心形岩","古宇利島"],["今歸仁","今帰仁城"],["壺屋","壺屋やちむん通り"],["珀塔瑪",""],["Jambaru",""],["萬座毛","万座毛"],["植物樂園","東南植物楽園"],
+  ["福木","備瀬のフクギ並木"],["心形岩","古宇利島"],["今歸仁","今帰仁城"],["壺屋","壺屋やちむん通り"],["珀塔瑪",""],["Jambaru",""],["港川",""],["炭火燒",""],["萬座毛","万座毛"],["植物樂園","東南植物楽園"],
   ["首里城","首里城"],["達摩寺","達磨寺 (那覇市)"],["波上宮","波上宮"],["牧志市場","第一牧志公設市場"],["通堂",""],["名嘉真",""],["蝦蝦飯",""],["Ufuya",""],["美國村","美浜アメリカンビレッジ"],["oHacorté",""],
   ["國際通",""],["COSTCO",""],["小夏",""],["MaxValu",""],["唐吉訶德",""],["來客夢",""],["XEBIO",""],["ASHIBINAA",""],["逸之彩",""],["AEON",""]
 ];
@@ -561,9 +561,10 @@ const fileList = location.hostname.endsWith(".github.io")
       .catch(() => null)
   : Promise.resolve(null);
 function addPhoto(art, name){
-  const hit = photos.find(p => name.includes(p[0]));
-  if(!hit) return;
-  const [key, title] = hit;
+  const hits = photos.filter(p => name.includes(p[0]));
+  if(!hits.length) return;
+  const key = hits[0][0];
+  const title = (hits.find(h => h[1]) || [])[1] || "";
   const img = new Image(); img.alt = name;
   img.onload = () => art.append(img);
   const exts = [".jpg",".JPG",".jpeg",".JPEG",".png",".PNG",".jpg.JPG",".jpg.jpg",".jpg.jpeg"];
@@ -593,7 +594,7 @@ function addPhoto(art, name){
   }
   fileList.then(files => {
     if(!files){ img.src = encodeURIComponent(key) + exts[0]; return; }
-    const file = files.find(f => clean(f).includes(clean(key)));
+    const file = files.find(f => hits.some(h => clean(f).includes(clean(h[0]))));
     if(!file) return useWiki();
     listed = true;
     img.src = encodeURIComponent(file);
