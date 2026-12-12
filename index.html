@@ -565,22 +565,9 @@ const fileList = location.hostname.endsWith(".github.io")
       })
       .catch(e => { setPs("照片清單讀取失敗（" + e.message + "），改用檔名直接猜"); return null; })
   : Promise.resolve(null);
-// 照片位置與縮放：用 ?edit=1 調整模式調好後，把產生的設定貼在這裡。
-// 格式：{"達摩寺":[水平%, 垂直%, 放大倍率]}，例如 {"達摩寺":[50,20,1.5]}
+// 照片位置：用 ?edit 調整模式拖曳後，把產生的設定貼在這裡。例：{"達摩寺":"50% 20%"}
 const photoPos = {};
 const edit = new URLSearchParams(location.search).has("edit");
-const getPos = k => photoPos[k] || [50, 50, 1];
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-let sel = null;
-function layout(img, key){
-  const art = img.parentElement;
-  const cw = art.clientWidth, ch = art.clientHeight;
-  if(!cw || !ch || !img.naturalWidth) return;
-  const [px, py, z] = getPos(key);
-  const sc = Math.max(cw/img.naturalWidth, ch/img.naturalHeight) * z;
-  const w = img.naturalWidth*sc, h = img.naturalHeight*sc;
-  Object.assign(img.style, {inset:"auto", objectFit:"fill", width:w+"px", height:h+"px", left:(-(w-cw)*px/100)+"px", top:(-(h-ch)*py/100)+"px"});
-}
 function showPanel(){
   let p = document.getElementById("pp");
   if(!p){
@@ -589,59 +576,30 @@ function showPanel(){
     document.body.append(p);
   }
   const ta = el("textarea"); ta.readOnly = true; ta.value = JSON.stringify(photoPos);
-  ta.style.cssText = "width:100%;height:48px;margin:6px 0;font:inherit;font-size:.8rem";
-  const rng = el("input"); rng.type = "range"; rng.min = 1; rng.max = 4; rng.step = 0.1;
-  rng.style.width = "100%"; rng.disabled = !sel;
-  if(sel) rng.value = getPos(sel.key)[2];
-  rng.oninput = () => {
-    const c = getPos(sel.key);
-    photoPos[sel.key] = [c[0], c[1], +rng.value];
-    layout(sel.img, sel.key); ta.value = JSON.stringify(photoPos);
-  };
+  ta.style.cssText = "width:100%;height:56px;margin:6px 0;font:inherit;font-size:.8rem";
   const b = el("button","複製設定","btn");
   b.onclick = () => { ta.select(); try{ navigator.clipboard.writeText(ta.value); b.textContent = "已複製 ✓"; }catch(e){ b.textContent = "請長按文字框複製"; } };
-  p.replaceChildren(el("div", sel ? "選取：" + sel.key + "（拖曳移動，兩指或滑桿縮放）" : "調整模式：點一張照片開始，拖曳移動、兩指或滑桿縮放"), rng, ta, b);
+  p.replaceChildren(el("div","調整模式：手指拖曳照片移動顯示位置，調好後複製設定傳給 Claude"), ta, b);
 }
 function prep(img, key){
-  if(!photoPos[key] && !edit) return;
-  layout(img, key);
-  new ResizeObserver(() => layout(img, key)).observe(img.parentElement);
+  img.style.objectPosition = photoPos[key] || "50% 50%";
   if(!edit) return;
   img.style.touchAction = "none"; img.style.cursor = "grab";
-  const ptrs = new Map();
-  let base, sx, sy, d0;
-  const snap = () => {
-    base = [...getPos(key)];
-    const p = [...ptrs.values()];
-    if(!p.length) return;
-    sx = p[0][0]; sy = p[0][1];
-    d0 = p.length > 1 ? Math.hypot(p[0][0]-p[1][0], p[0][1]-p[1][1]) : 0;
-  };
+  let sx, sy, px, py, drag = false;
   img.addEventListener("pointerdown", e => {
-    e.preventDefault(); img.setPointerCapture(e.pointerId);
-    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if(!sel || sel.img !== img){ sel = {key, img}; showPanel(); }
-    snap();
+    drag = true; img.setPointerCapture(e.pointerId); e.preventDefault();
+    sx = e.clientX; sy = e.clientY;
+    [px, py] = (img.style.objectPosition || "50% 50%").split(" ").map(parseFloat);
   });
   img.addEventListener("pointermove", e => {
-    if(!ptrs.has(e.pointerId)) return;
-    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    const p = [...ptrs.values()];
-    let z = base[2];
-    if(p.length > 1 && d0) z = clamp(base[2] * Math.hypot(p[0][0]-p[1][0], p[0][1]-p[1][1]) / d0, 1, 4);
-    const art = img.parentElement, cw = art.clientWidth, ch = art.clientHeight;
-    const sc = Math.max(cw/img.naturalWidth, ch/img.naturalHeight) * z;
+    if(!drag) return;
+    const cw = img.clientWidth, ch = img.clientHeight, sc = Math.max(cw/img.naturalWidth, ch/img.naturalHeight);
     const ox = img.naturalWidth*sc - cw, oy = img.naturalHeight*sc - ch;
-    const nx = ox > 1 ? clamp(base[0] - (p[0][0]-sx)/ox*100, 0, 100) : base[0];
-    const ny = oy > 1 ? clamp(base[1] - (p[0][1]-sy)/oy*100, 0, 100) : base[1];
-    photoPos[key] = [Math.round(nx), Math.round(ny), Math.round(z*10)/10];
-    layout(img, key);
+    const nx = ox > 1 ? Math.min(100, Math.max(0, px - (e.clientX - sx)/ox*100)) : px;
+    const ny = oy > 1 ? Math.min(100, Math.max(0, py - (e.clientY - sy)/oy*100)) : py;
+    img.style.objectPosition = `${nx.toFixed(0)}% ${ny.toFixed(0)}%`;
   });
-  const end = e => {
-    if(!ptrs.delete(e.pointerId)) return;
-    if(ptrs.size) snap();
-    showPanel();
-  };
+  const end = () => { if(!drag) return; drag = false; photoPos[key] = img.style.objectPosition; showPanel(); };
   img.addEventListener("pointerup", end); img.addEventListener("pointercancel", end);
 }
 const stat = {ok:0, bad:[]};
